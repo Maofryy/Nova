@@ -7,8 +7,11 @@ import {
   FileDown,
   FileUp,
   Link2Off,
+  Moon,
   Plus,
   Smartphone,
+  Sun,
+  SunMoon,
   Upload,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -25,12 +28,42 @@ import { useStore } from '../hooks/store';
 import { createCertification, resetEverything, updateObjective } from '../services/actions';
 import { download, exportBackup, importBackup } from '../services/backup';
 import { connectGoogle, disconnectGoogle, envClientId, markFutureSlotsDirty, syncNow } from '../services/google';
+import { setThemePref, useThemePref, type ThemePref } from '../theme';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
 }
 
 const REMINDERS = [5, 10, 15, 30, 60];
+
+const THEMES: { value: ThemePref; label: string; Icon: typeof Sun }[] = [
+  { value: 'dark', label: 'Sombre', Icon: Moon },
+  { value: 'light', label: 'Clair', Icon: Sun },
+  { value: 'system', label: 'Auto', Icon: SunMoon },
+];
+
+function AppearanceCard() {
+  const pref = useThemePref();
+  return (
+    <section className="card col" style={{ gap: 12 }}>
+      <span className="label">Apparence</span>
+      <div className="seg theme-seg" role="radiogroup" aria-label="Thème">
+        {THEMES.map(({ value, label, Icon }) => (
+          <button
+            key={value}
+            role="radio"
+            aria-checked={pref === value}
+            className={pref === value ? 'on' : ''}
+            onClick={() => setThemePref(value)}
+          >
+            <Icon size={16} /> {label}
+          </button>
+        ))}
+      </div>
+      {pref === 'system' && <p className="tiny dim">Suit le réglage clair ou sombre du téléphone.</p>}
+    </section>
+  );
+}
 
 export function SettingsPage() {
   const store = useStore();
@@ -110,6 +143,7 @@ export function SettingsPage() {
     <>
       <TopBar back title="Référentiel et réglages" />
       <div className="page">
+        <AppearanceCard />
         <section className="card col" style={{ gap: 14, scrollMarginTop: 80 }} id="objectif" ref={objRef}>
           <span className="label">Objectif et rythme</span>
           {objective && rhythm ? (

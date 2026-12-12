@@ -23,3 +23,15 @@ export function pct(ratio: number): string {
 export function plural(n: number, one: string, many: string): string {
   return `${n} ${n > 1 ? many : one}`;
 }
+
+/** « demain » → « Demain ». */
+export function capitalize(text: string): string {
+  return text ? text[0].toUpperCase() + text.slice(1) : text;
+}
+
+/** Ligne de détail d'un module, sans répéter le domaine s'il est déjà dans le titre. */
+export function moduleMeta(title: string, domainName: string | undefined, typeLabel: string, durationMin?: number): string {
+  const parts = durationMin ? [typeLabel, `${durationMin}\u00a0min`] : [typeLabel];
+  if (domainName && !title.toLowerCase().includes(domainName.toLowerCase())) parts.unshift(domainName);
+  return parts.join(' · ');
+}

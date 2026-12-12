@@ -1,8 +1,8 @@
-import { CheckCircle2, ExternalLink, Lightbulb, Pause, Play, Square, Trash2 } from 'lucide-react';
+import { ExternalLink, NotebookPen, Pause, Play, Square, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Ring, TopBar, TypeIcon, TYPE_LABEL } from '../components/ui';
-import { formatClock } from '../domain/format';
+import { Ring, TopBar, TYPE_LABEL } from '../components/ui';
+import { formatClock, moduleMeta } from '../domain/format';
 import { RULES } from '../domain/rules';
 import { useStore } from '../hooks/store';
 import {
@@ -25,6 +25,7 @@ export function SessionPage() {
   const navigate = useNavigate();
   const [, tick] = useState(0);
   const [note, setNote] = useState('');
+  const [notesOpen, setNotesOpen] = useState(false);
   const [keepAwake, setKeepAwake] = useState(false);
   const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const goalNotified = useRef(false);
@@ -40,6 +41,7 @@ export function SessionPage() {
     if (s && loadedFor.current !== s.id) {
       loadedFor.current = s.id;
       setNote(s.note);
+      if (s.note) setNotesOpen(true);
     }
   }, [s]);
 
@@ -89,29 +91,26 @@ export function SessionPage() {
     if (done) navigate(`/bilan/${done.id}`, { replace: true });
   };
 
+  const minLeft = Math.ceil((RULES.minSessionMinutes * 60000 - elapsed) / 60000);
+
   return (
     <>
-      <TopBar back="/" title="Session" />
+      <TopBar back="/" />
       <div className="page">
-        <section className="card hero col" style={{ alignItems: 'center', gap: 16, paddingTop: 22, paddingBottom: 22 }}>
-          <Ring value={elapsed / goalMs} size={232} stroke={12} gradient={reached ? 'primary' : 'xp'}>
-            <span className="label" style={{ marginBottom: 6 }}>
-              {paused ? 'En pause' : reached ? 'Objectif atteint' : 'Session'}
-            </span>
+        <section className="card hero col" style={{ alignItems: 'center', gap: 18, paddingTop: 26, paddingBottom: 22 }}>
+          <Ring value={elapsed / goalMs} size={240} stroke={12} gradient={reached ? 'primary' : 'xp'}>
+            {(paused || reached) && (
+              <span className="label" style={{ marginBottom: 6 }}>
+                {paused ? 'En pause' : 'Objectif atteint'}
+              </span>
+            )}
             <span className="timer" style={{ opacity: paused ? 0.5 : 1 }}>
               {formatClock(elapsed)}
             </span>
             <span className="muted small" style={{ marginTop: 6 }}>
-              objectif {s.goalMin} min
+              sur {s.goalMin} min
             </span>
           </Ring>
-          {minReached ? (
-            <span className="chip accent">
-              <CheckCircle2 size={13} /> Série gardée pour aujourd’hui
-            </span>
-          ) : (
-            <span className="chip">Encore {Math.ceil((RULES.minSessionMinutes * 60000 - elapsed) / 60000)} min pour la série</span>
-          )}
           <div className="grid-2" style={{ width: '100%' }}>
             <button className="btn lg" onClick={() => void (paused ? resumeSession(s.id) : pauseSession(s.id))}>
               {paused ? <Play size={18} fill="currentColor" /> : <Pause size={18} fill="currentColor" />}
@@ -121,21 +120,14 @@ export function SessionPage() {
               <Square size={16} fill="currentColor" /> Terminer
             </button>
           </div>
+          {!minReached && <span className="tiny dim">Encore {minLeft} min pour garder la série</span>}
         </section>
 
         {module ? (
           <section className="card col" style={{ gap: 12 }}>
-            <div className="row" style={{ alignItems: 'flex-start' }}>
-              <span className="type-icon">
-                <TypeIcon type={module.type} />
-              </span>
-              <div className="grow">
-                {domain && <div className="label tiny">{domain.name}</div>}
-                <div style={{ fontWeight: 650 }}>{module.title}</div>
-                <div className="muted small">
-                  {TYPE_LABEL[module.type]} · {module.durationMin} min
-                </div>
-              </div>
+            <div>
+              <div className="focus-title">{module.title}</div>
+              <div className="muted small">{moduleMeta(module.title, domain?.name, TYPE_LABEL[module.type], module.durationMin)}</div>
             </div>
             {module.link && (
               <a className="btn block" href={module.link} target="_blank" rel="noreferrer">
@@ -161,20 +153,27 @@ export function SessionPage() {
             )}
           </section>
         ) : (
-          <div className="banner info">
-            <Lightbulb size={18} />
-            <div className="small">Séance libre : aucun module rattaché. Elle compte pour la série et l’XP de présence.</div>
-          </div>
+          <p className="small muted" style={{ textAlign: 'center' }}>
+            Séance libre, sans module rattaché.
+          </p>
         )}
 
-        <section className="card col" style={{ gap: 8 }}>
-          <span className="label">Notes</span>
+        <details
+          className="card col"
+          open={notesOpen}
+          onToggle={(e) => setNotesOpen((e.target as HTMLDetailsElement).open)}
+          style={{ gap: 8 }}
+        >
+          <summary className="row small muted" style={{ gap: 8 }}>
+            <NotebookPen size={16} /> {note ? 'Notes' : 'Prendre une note'}
+          </summary>
           <textarea
+            style={{ marginTop: 10 }}
             value={note}
             onChange={(e) => onNote(e.target.value)}
             placeholder="Ce que je retiens, ce que je dois revoir…"
           />
-        </section>
+        </details>
 
         <div className="row between">
           {'wakeLock' in navigator ? (

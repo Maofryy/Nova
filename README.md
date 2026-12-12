@@ -2,7 +2,9 @@
 
 Application mobile (PWA) de préparation aux certifications ServiceNow. Elle transforme un objectif de certification en petits créneaux tenus chaque semaine : elle dit quoi faire aujourd’hui, réserve le temps dans l’agenda et récompense la régularité. Elle ne remplace pas les cours.
 
-![Aperçu : Aujourd’hui, Session, Planning, Parcours, Progrès](docs/apercu.jpg)
+![Aperçu en thème sombre : Aujourd’hui, Session, Planning, Parcours, Progrès](docs/apercu.jpg)
+
+![Aperçu en thème clair](docs/apercu-clair.jpg)
 
 ## Ce que fait la V1
 
@@ -25,6 +27,8 @@ La page Progrès suit aussi les quatre indicateurs de succès du PRD : créneaux
 - **Rappels par Google Agenda.** Sans serveur, il n’y a pas de Web Push. Les créneaux sont donc écrits dans un agenda dédié « Révisions », avec un rappel popup réglable. Le rappel fonctionne application fermée, sur iPhone comme sur Android.
 - **Portées Google minimales.** `calendar.app.created` permet seulement de créer l’agenda « Révisions » et d’y écrire : les autres rendez-vous ne sont jamais modifiés. `calendar.freebusy` sert à proposer des horaires libres. La synchronisation marche dans les deux sens : un créneau déplacé ou supprimé dans Google Agenda l’est aussi dans Nova.
 - **Le niveau et la série sont calculés, jamais saisis.** Toutes les règles sont dans [`src/domain/rules.ts`](src/domain/rules.ts) ; les modifier ne fait pas perdre l’historique.
+- **Une interface qui aide à se concentrer.** Aujourd’hui ne montre que le prochain créneau, le module à travailler et « Lancer », puis la semaine en un coup d’œil. XP, niveau, quête et indicateurs restent dans Progrès ; la page Session n’affiche que le minuteur, le module et le lien vers le cours.
+- **Thème sombre, clair ou automatique.** Le choix se fait dans Réglages, Apparence, et reste sur le téléphone. En mode Auto, Nova suit le réglage clair ou sombre du système. Les couleurs du thème clair sont plus foncées pour garder un contraste lisible (4,5:1 pour le texte).
 - **Style inspiré de Xiaomi HyperOS.** Fond en dégradé coloré, cartes en verre dépoli (`backdrop-filter`), grands arrondis, boutons en pilule et accents en dégradé, barre de navigation flottante. La police est celle du système (MiSans sur un Xiaomi, SF sur iPhone, Roboto ailleurs) : aucune police n’est téléchargée. Si le navigateur ne gère pas le flou, ou si « Réduire la transparence » est activé, les surfaces deviennent opaques. Tout le thème est dans [`src/styles/global.css`](src/styles/global.css).
 - **Le référentiel stocke la carte, jamais le contenu.** Chaque module garde un titre, une durée et un lien vers la page officielle. Aucun identifiant ServiceNow n’est demandé.
 

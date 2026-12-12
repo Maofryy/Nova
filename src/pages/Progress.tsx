@@ -42,59 +42,14 @@ export function Progress() {
       <TopBar />
       <div className="page">
         <div className="page-head">
-          <div>
-            <span className="label">Progrès</span>
-            <h1>Ta progression</h1>
-          </div>
+          <h1>Progrès</h1>
         </div>
-
-        <section className="card hero row" style={{ gap: 16 }}>
-          <div className="level-badge">{level.level}</div>
-          <div className="grow col" style={{ gap: 8 }}>
-            <div>
-              <div className="label xp">Niveau {level.level}</div>
-              <h2>{level.name}</h2>
-            </div>
-            <Bar value={level.xpInLevel / level.xpForLevel} variant="xp" segmented size="thick" />
-            <div className="row between tiny muted">
-              <span className="num">{level.total} XP au total</span>
-              <span>
-                encore {level.xpForLevel - level.xpInLevel} → {nextName}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        <section className="grid-2">
-          <div className="card col" style={{ gap: 6 }}>
-            <span className="label">Série</span>
-            <div className="row" style={{ gap: 6 }}>
-              <Flame size={24} className="flame" />
-              <span className="num" style={{ fontSize: 28, fontWeight: 700 }}>
-                {streak.current}
-              </span>
-              <span className="muted small">j</span>
-            </div>
-            <span className="tiny muted">Record : {plural(streak.best, 'jour', 'jours')}</span>
-          </div>
-          <div className="card col" style={{ gap: 6 }}>
-            <span className="label">Joker</span>
-            <div className="row" style={{ gap: 6 }}>
-              <Shield size={24} className={streak.jokersLeftThisWeek ? 'xp' : 'dim'} />
-              <span className="num" style={{ fontSize: 28, fontWeight: 700 }}>
-                {streak.jokersLeftThisWeek}
-              </span>
-              <span className="muted small">/ {RULES.jokersPerWeek}</span>
-            </div>
-            <span className="tiny muted">{plural(streak.jokerDays.length, 'jour sauvé', 'jours sauvés')} au total</span>
-          </div>
-        </section>
 
         {objective && pace && (
           <section className="card col" style={{ gap: 12 }}>
             <div className="row between">
               <span className="label">Objectif {objective.certCode}</span>
-              <span className="chip">
+              <span className="small muted num">
                 {pace.daysLeft >= 0 ? `J-${pace.daysLeft}` : `dépassé de ${-pace.daysLeft} j`}
               </span>
             </div>
@@ -109,8 +64,7 @@ export function Progress() {
                       : `En retard de ${plural(-pace.deltaModules, 'module', 'modules')}`}
                 </div>
                 <div className="small muted">
-                  {pace.doneCount}/{pace.totalCount} terminés · {pace.expectedToDate} prévus à date · examen le{' '}
-                  {fmt(objective.targetDate, 'd MMM yyyy')}
+                  {pace.doneCount}/{pace.totalCount} modules · examen le {fmt(objective.targetDate, 'd MMM yyyy')}
                 </div>
               </div>
             </div>
@@ -141,6 +95,46 @@ export function Progress() {
         <section className="card col" style={{ gap: 10 }}>
           <span className="label">Heures par semaine</span>
           <WeeklyChart data={weeks} target={objective?.minutesPerWeek ?? 0} />
+        </section>
+
+        <section className="card col" style={{ gap: 14 }}>
+          <div className="grid-3 stats">
+            <div>
+              <span className="tiny muted">Série</span>
+              <div className="row" style={{ gap: 5 }}>
+                <Flame size={18} className="flame" />
+                <span className="num stat">{streak.current}</span>
+                <span className="tiny muted">j</span>
+              </div>
+              <span className="tiny dim">record {streak.best}</span>
+            </div>
+            <div>
+              <span className="tiny muted">Joker</span>
+              <div className="row" style={{ gap: 5 }}>
+                <Shield size={18} className={streak.jokersLeftThisWeek ? 'xp' : 'dim'} />
+                <span className="num stat">{streak.jokersLeftThisWeek}</span>
+                <span className="tiny muted">/ {RULES.jokersPerWeek}</span>
+              </div>
+              <span className="tiny dim">cette semaine</span>
+            </div>
+            <div>
+              <span className="tiny muted">Niveau</span>
+              <div className="row" style={{ gap: 5 }}>
+                <Zap size={18} className="xp" />
+                <span className="num stat">{level.level}</span>
+              </div>
+              <span className="tiny dim ellipsis">{level.name}</span>
+            </div>
+          </div>
+          <div className="col" style={{ gap: 6 }}>
+            <Bar value={level.xpInLevel / level.xpForLevel} variant="xp" />
+            <div className="row between tiny muted">
+              <span className="num">{level.total} XP</span>
+              <span>
+                encore {level.xpForLevel - level.xpInLevel} → {nextName}
+              </span>
+            </div>
+          </div>
         </section>
 
         <section className="card col" style={{ gap: 12 }}>
@@ -201,12 +195,12 @@ export function Progress() {
           )}
         </section>
 
-        <section className="card col" style={{ gap: 10 }}>
-          <div className="row between">
+        <details className="card">
+          <summary className="row between">
             <span className="label">Indicateurs de la V1</span>
             <Gauge size={16} className="dim" />
-          </div>
-          <div className="grid-2">
+          </summary>
+          <div className="grid-2" style={{ marginTop: 12 }}>
             <Kpi
               label="Créneaux tenus (semaine)"
               value={kpis.holdRate === null ? '—' : pct(kpis.holdRate)}
@@ -232,15 +226,19 @@ export function Progress() {
               ok={kpis.recoveryHours === null ? null : kpis.recoveryHours < 48}
             />
           </div>
-          <p className="tiny dim">Médianes calculées sur ton historique. Les cibles sont des hypothèses de départ, à ajuster après un mois.</p>
-        </section>
+          <p className="tiny dim" style={{ marginTop: 10 }}>
+            Médianes calculées sur ton historique. Les cibles sont des hypothèses de départ, à ajuster après un mois.
+          </p>
+        </details>
 
-        <section className="card col" style={{ gap: 4 }}>
-          <span className="label" style={{ marginBottom: 4 }}>
-            Historique XP
-          </span>
-          {history.length === 0 && <p className="small dim">Lance ta première session pour gagner de l’XP.</p>}
-          <div className="list">
+        <details className="card">
+          <summary className="label">Historique XP</summary>
+          {history.length === 0 && (
+            <p className="small dim" style={{ marginTop: 8 }}>
+              Lance ta première session pour gagner de l’XP.
+            </p>
+          )}
+          <div className="list" style={{ marginTop: 4 }}>
             {history.map((e) => (
               <div key={e.id} className="list-item" style={{ padding: '9px 0' }}>
                 {e.reason === 'certification' ? (
@@ -258,7 +256,7 @@ export function Progress() {
               </div>
             ))}
           </div>
-        </section>
+        </details>
 
         <details className="card">
           <summary className="label">Règles du jeu</summary>

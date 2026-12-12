@@ -12,14 +12,13 @@ import { RULES } from '../domain/rules';
 import { minutesBySlot, slotEnd, slotState, type SlotState } from '../domain/slots';
 import { useStore } from '../hooks/store';
 
-const STATE_CHIP: Record<SlotState, { label: string; cls: string }> = {
-  held: { label: 'Tenu', cls: 'accent' },
-  missed: { label: 'Manqué', cls: 'danger' },
-  today: { label: 'Aujourd’hui', cls: 'flame' },
-  upcoming: { label: 'À venir', cls: '' },
-  rescheduled: { label: 'Replanifié', cls: '' },
-  cancelled: { label: 'Supprimé', cls: '' },
-};
+/** Seuls les états qui demandent un coup d'œil ont un repère ; « à venir » n'en a pas. */
+function StateMark({ state }: { state: SlotState }) {
+  if (state === 'held') return <CheckCircle2 size={20} className="accent" aria-label="Tenu" />;
+  if (state === 'missed') return <XCircle size={20} className="danger" aria-label="Manqué" />;
+  if (state === 'rescheduled') return <span className="tiny dim">Replanifié</span>;
+  return null;
+}
 
 export function Planning() {
   const { slots, sessions, modules, objective, now } = useStore();
@@ -49,8 +48,18 @@ export function Planning() {
       <div className="page">
         <div className="page-head">
           <div>
-            <span className="label">Planning</span>
             <h1>Semaine du {fmt(week, 'd MMM')}</h1>
+            <p className="small muted" style={{ marginTop: 4 }}>
+              {planned ? `${held} tenu${held > 1 ? 's' : ''} sur ${planned} · ${formatMinutes(plannedMin)}` : 'Aucun créneau'}
+              {!isCurrentWeek && (
+                <>
+                  {' · '}
+                  <button className="link-btn" onClick={() => setWeek(weekStartKey(new Date()))}>
+                    cette semaine
+                  </button>
+                </>
+              )}
+            </p>
           </div>
           <div className="row" style={{ gap: 6 }}>
             <button className="icon-btn" aria-label="Semaine précédente" onClick={() => setWeek(addDaysKey(week, -7))}>
@@ -62,40 +71,11 @@ export function Planning() {
           </div>
         </div>
 
-        <div className="row wrap" style={{ gap: 8 }}>
-          <span className="chip accent">
-            <CheckCircle2 size={13} /> {held}/{planned} tenus
-          </span>
-          <span className="chip">{formatMinutes(plannedMin)} prévues</span>
-          {!isCurrentWeek && (
-            <button className="chip" style={{ cursor: 'pointer' }} onClick={() => setWeek(weekStartKey(new Date()))}>
-              Revenir à cette semaine
-            </button>
-          )}
-        </div>
-
-        <GoogleStatus />
-
-        {objective && (
-          <Link to="/reglages#objectif" className="row small muted" style={{ gap: 8 }}>
-            <Repeat size={15} />
-            <span className="grow">
-              Rythme :{' '}
-              {objective.rhythm.days.length
-                ? WEEK_ORDER.filter((d) => objective.rhythm.days.includes(d))
-                    .map((d) => WEEKDAY_LABEL[d])
-                    .join(' ')
-                : 'aucun jour'}{' '}
-              · {objective.rhythm.time} · {objective.rhythm.durationMin} min
-            </span>
-            <span className="accent">Modifier</span>
-          </Link>
-        )}
-
         {Array.from({ length: 7 }, (_, i) => {
           const k = addDaysKey(week, i);
           const daySlots = weekSlots.filter((s) => dayKey(s.start) === k);
-          const past = k < today;
+          // Les jours sans créneau sont masqués, sauf aujourd'hui.
+          if (daySlots.length === 0 && k !== today) return null;
           return (
             <section key={k} className="day-group">
               <div className={`day-head${k === today ? ' today' : ''}`}>
@@ -103,42 +83,29 @@ export function Planning() {
                   {fmt(k, 'EEEE d')}
                   {k === today ? ' · aujourd’hui' : ''}
                 </span>
-                {!past && (
-                  <button className="icon-btn sm" aria-label={`Ajouter un créneau le ${fmt(k, 'EEEE d')}`} onClick={() => setEditing({ day: k })}>
-                    <Plus size={15} />
-                  </button>
-                )}
               </div>
               {daySlots.length === 0 ? (
-                <div className="tiny dim" style={{ padding: '0 2px 4px' }}>
-                  {past ? '—' : 'Libre'}
-                </div>
+                <button className="slot-empty" onClick={() => setEditing({ day: k })}>
+                  <Plus size={15} /> Libre : ajouter un créneau
+                </button>
               ) : (
                 daySlots.map((s) => {
                   const st = states.get(s.id)!;
-                  const chip = STATE_CHIP[st];
                   // Créneau tenu : le module réellement travaillé ; sinon le module imposé, s'il y en a un.
                   const done = sessions.find((x) => x.slotId === s.id && x.status === 'finished' && x.moduleId);
                   const moduleId = done?.moduleId ?? s.moduleId;
                   const m = moduleId ? modules.find((x) => x.id === moduleId) : undefined;
+                  const minutes = linked.get(s.id);
                   return (
                     <div key={s.id} className={`slot-card ${st}`} onClick={() => open(s)} role="button" tabIndex={0}>
                       <span className="time">{hhmm(s.start)}</span>
                       <div className="grow" style={{ minWidth: 0 }}>
                         <div className="small ellipsis" style={{ fontWeight: 600 }}>
-                          {m ? m.title : st === 'missed' ? 'Créneau manqué' : 'Module choisi au lancement'}
+                          {m ? m.title : st === 'missed' ? 'Manqué' : 'Révision'}
                         </div>
-                        <div className="tiny muted">
-                          {s.durationMin} min{linked.get(s.id) ? ` · ${linked.get(s.id)} min faites` : ''}
-                        </div>
+                        <div className="tiny muted">{minutes ? `${minutes} min faites` : `${s.durationMin} min`}</div>
                       </div>
-                      {st === 'missed' ? (
-                        <span className="chip danger">
-                          <XCircle size={12} /> {chip.label}
-                        </span>
-                      ) : (
-                        <span className={`chip ${chip.cls}`}>{chip.label}</span>
-                      )}
+                      <StateMark state={st} />
                     </div>
                   );
                 })
@@ -146,6 +113,24 @@ export function Planning() {
             </section>
           );
         })}
+
+        <div className="col" style={{ gap: 10, marginTop: 6 }}>
+          {objective && (
+            <Link to="/reglages#objectif" className="row small muted" style={{ gap: 8 }}>
+              <Repeat size={15} />
+              <span className="grow">
+                {objective.rhythm.days.length
+                  ? WEEK_ORDER.filter((d) => objective.rhythm.days.includes(d))
+                      .map((d) => WEEKDAY_LABEL[d])
+                      .join(' ')
+                  : 'Aucun jour fixe'}{' '}
+                · {objective.rhythm.time} · {objective.rhythm.durationMin} min
+              </span>
+              <span className="accent">Modifier</span>
+            </Link>
+          )}
+          <GoogleStatus />
+        </div>
       </div>
       <button
         className="fab"

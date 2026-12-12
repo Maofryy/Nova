@@ -115,15 +115,15 @@ export function CertDetail() {
             </Ring>
             <div className="grow col" style={{ gap: 4 }}>
               <h2>{cert.name}</h2>
-              <div className="row wrap" style={{ gap: 6 }}>
-                {cert.obtainedAt && <span className="chip accent">Obtenue le {fmt(cert.obtainedAt, 'd MMM yyyy')}</span>}
-                {isObjective && <span className="chip accent">Objectif actif</span>}
-                {cert.kind === 'program' && <span className="chip">Programme</span>}
-              </div>
-              {certModules.length > 0 && (
-                <span className="small muted">
-                  {progress.doneCount}/{progress.totalCount} modules · {formatMinutes(progress.doneMin)} sur {formatMinutes(progress.totalMin)}
-                </span>
+              {cert.obtainedAt ? (
+                <span className="small accent">Obtenue le {fmt(cert.obtainedAt, 'd MMM yyyy')}</span>
+              ) : (
+                certModules.length > 0 && (
+                  <span className="small muted">
+                    {progress.doneCount}/{progress.totalCount} modules · {formatMinutes(progress.doneMin)} sur{' '}
+                    {formatMinutes(progress.totalMin)}
+                  </span>
+                )
               )}
             </div>
             <button className="icon-btn sm" aria-label="Modifier la fiche" onClick={() => setCertSheet(true)}>
@@ -131,40 +131,11 @@ export function CertDetail() {
             </button>
           </div>
 
-          <div className="col small" style={{ gap: 6 }}>
-            {cert.blueprintRef && (
-              <div className="row between">
-                <span className="muted">Blueprint</span>
-                <a href={cert.link} target="_blank" rel="noreferrer">
-                  {cert.blueprintRef}
-                  {cert.blueprintVersion ? ` · ${cert.blueprintVersion}` : ''} <ExternalLink size={12} style={{ verticalAlign: -1 }} />
-                </a>
-              </div>
-            )}
-            {cert.sourceUrl && (
-              <div className="row between">
-                <span className="muted">Source</span>
-                <a href={cert.sourceUrl} target="_blank" rel="noreferrer">
-                  {cert.sourceLabel ?? 'Lien'} <ExternalLink size={12} style={{ verticalAlign: -1 }} />
-                </a>
-              </div>
-            )}
-            <div className="row between">
-              <span className="muted">Vérification</span>
-              <span className={stale ? 'warn' : 'accent'}>
-                {cert.verifiedAt ? `le ${fmt(cert.verifiedAt, 'd MMM yyyy')}` : 'jamais'}
-              </span>
-            </div>
-          </div>
-
           {stale && (
-            <div className="banner warn">
+            <div className="banner warn" style={{ alignItems: 'center' }}>
               <AlertTriangle size={18} className="warn" />
               <div className="grow small">
-                {cert.verifiedAt
-                  ? `Dernière vérification il y a plus de ${RULES.verifyEveryMonths} mois.`
-                  : 'Données issues de sites tiers : à confirmer dans ServiceNow University.'}{' '}
-                Vérifie le blueprint avant de réserver l’examen.
+                {cert.verifiedAt ? `Blueprint vérifié il y a plus de ${RULES.verifyEveryMonths} mois.` : 'Blueprint à confirmer avant de réserver.'}
               </div>
               <button
                 className="btn sm"
@@ -176,6 +147,40 @@ export function CertDetail() {
                 Vérifiée
               </button>
             </div>
+          )}
+
+          {(cert.blueprintRef || cert.sourceUrl) && (
+            <details>
+              <summary className="row small muted" style={{ gap: 6 }}>
+                <ChevronDown size={15} /> Blueprint et sources
+                {cert.verifiedAt && <span className="dim">· vérifié le {fmt(cert.verifiedAt, 'd MMM yyyy')}</span>}
+              </summary>
+              <div className="col small" style={{ gap: 6, marginTop: 10 }}>
+                {cert.blueprintRef && (
+                  <div className="row between">
+                    <span className="muted">Blueprint</span>
+                    <a href={cert.link} target="_blank" rel="noreferrer">
+                      {cert.blueprintRef}
+                      {cert.blueprintVersion ? ` · ${cert.blueprintVersion}` : ''} <ExternalLink size={12} style={{ verticalAlign: -1 }} />
+                    </a>
+                  </div>
+                )}
+                {cert.sourceUrl && (
+                  <div className="row between">
+                    <span className="muted">Source</span>
+                    <a href={cert.sourceUrl} target="_blank" rel="noreferrer">
+                      {cert.sourceLabel ?? 'Lien'} <ExternalLink size={12} style={{ verticalAlign: -1 }} />
+                    </a>
+                  </div>
+                )}
+                <div className="row between">
+                  <span className="muted">Vérification</span>
+                  <span className={stale ? 'warn' : 'accent'}>
+                    {cert.verifiedAt ? `le ${fmt(cert.verifiedAt, 'd MMM yyyy')}` : 'jamais'}
+                  </span>
+                </div>
+              </div>
+            </details>
           )}
 
           {cert.notes && <p className="small muted">{cert.notes}</p>}
@@ -192,7 +197,7 @@ export function CertDetail() {
                     <Pencil size={14} className="dim" />
                   </button>
                   <button
-                    className="btn primary block"
+                    className="btn block"
                     onClick={async () => {
                       if (!confirm(`Bravo ! Confirmer la réussite de ${cert.code} ? (+${RULES.xpCertification} XP)`)) return;
                       await passExam(cert.code);
@@ -264,8 +269,7 @@ export function CertDetail() {
           <Link to={`/import?cert=${encodeURIComponent(cert.code)}`} className="banner info" style={{ color: 'inherit' }}>
             <FileUp size={18} className="xp" />
             <div className="grow small">
-              Ces modules sont des <b>modèles génériques</b>. Remplace-les par ton vrai cursus ServiceNow University :{' '}
-              <span className="accent">importer un CSV</span>.
+              Modules génériques. <span className="accent">Importer ton vrai cursus</span>
             </div>
           </Link>
         )}
@@ -300,7 +304,7 @@ export function CertDetail() {
                 <div className="grow col" style={{ gap: 6 }}>
                   <div className="row between">
                     <span style={{ fontWeight: 650 }}>{g.domain.name}</span>
-                    <span className="chip">{g.domain.weight} %</span>
+                    <span className="small muted num">{g.domain.weight} %</span>
                   </div>
                   <div className="row" style={{ gap: 8 }}>
                     <div className="grow">

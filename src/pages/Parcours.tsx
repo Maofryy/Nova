@@ -14,14 +14,8 @@ export function Parcours() {
       <TopBar />
       <div className="page">
         <div className="page-head">
-          <div>
-            <span className="label">Parcours</span>
-            <h1>Chemin des certifications</h1>
-          </div>
+          <h1>Parcours</h1>
         </div>
-        <p className="muted small">
-          Du CSA au CTA. Touche une certification pour voir ses domaines, cocher un module ou changer l’ordre.
-        </p>
 
         <div className="path">
           {certifications.map((c) => {
@@ -44,18 +38,11 @@ export function Parcours() {
                     <span className="num" style={{ fontWeight: 700 }}>
                       {c.code}
                     </span>
-                    <div className="row" style={{ gap: 6 }}>
-                      {c.obtainedAt && <span className="chip accent">Obtenue</span>}
-                      {active && <span className="chip accent">Objectif</span>}
-                      {c.kind === 'program' && <span className="chip">Programme</span>}
-                      {!c.obtainedAt && !active && missing.length > 0 && (
-                        <span className="chip">{missing.length} prérequis</span>
-                      )}
-                      <ChevronRight size={16} className="dim" />
-                    </div>
+                    <ChevronRight size={16} className="dim" />
                   </div>
                   <div className="small muted">{c.name}</div>
-                  {ms.length > 0 && !c.obtainedAt && (
+                  {/* Une seule info d'état : l'icône du badge dit déjà « obtenue » ou « verrouillée ». */}
+                  {!c.obtainedAt && ms.length > 0 && p.doneCount > 0 && (
                     <div className="row" style={{ gap: 8 }}>
                       <div className="grow">
                         <Bar value={p.ratio} size="thin" />
@@ -65,6 +52,7 @@ export function Parcours() {
                       </span>
                     </div>
                   )}
+                  {active && <span className="tiny accent">Objectif en cours</span>}
                 </button>
               </div>
             );

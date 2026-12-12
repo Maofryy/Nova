@@ -1,6 +1,6 @@
 import { addWeeks } from 'date-fns';
 import { AlertTriangle, ArrowLeft, ArrowRight, CalendarCheck2, Check, CheckCircle2, Rocket, Target } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { RhythmEditor } from '../components/RhythmEditor';
 import { Field, LogoMark, useToast } from '../components/ui';
@@ -30,6 +30,13 @@ export function Onboarding() {
   const [clientId, setClientId] = useState(settings.googleClientId ?? '');
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [finished, setFinished] = useState(false);
+
+  // On attend que la base confirme la fin de l'accueil avant d'aller sur Aujourd'hui :
+  // sinon la redirection d'accueil du Shell peut renvoyer à l'étape 1.
+  useEffect(() => {
+    if (finished && settings.onboarded) navigate('/', { replace: true });
+  }, [finished, settings.onboarded, navigate]);
 
   const exams = certifications.filter((c) => c.kind === 'exam');
   const virtual = useMemo(
@@ -60,9 +67,10 @@ export function Onboarding() {
         rhythm,
         reminderMinutes: reminder,
       });
-      navigate('/', { replace: true });
-    } finally {
+      setFinished(true);
+    } catch (e) {
       setBusy(false);
+      throw e;
     }
   };
 

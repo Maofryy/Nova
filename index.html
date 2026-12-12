@@ -12,6 +12,20 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <title>Nova · Certifications ServiceNow</title>
+    <script>
+      // Thème choisi dans Réglages, appliqué avant le premier affichage (voir src/theme.ts).
+      (function () {
+        try {
+          var p = localStorage.getItem('nova.theme');
+          var light = p === 'light' || (p === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+          document.documentElement.dataset.theme = light ? 'light' : 'dark';
+          if (light) {
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#EEF2FB');
+            document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute('content', 'default');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

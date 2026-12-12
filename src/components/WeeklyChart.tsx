@@ -68,7 +68,7 @@ export function WeeklyChart({ data, target }: { data: Row[]; target: number }) {
                 {path && (
                   <path
                     d={path}
-                    fill="var(--accent)"
+                    fill="var(--chart-bar)"
                     opacity={active === null || active === i ? 1 : 0.45}
                     style={{ transition: 'opacity .15s' }}
                   />

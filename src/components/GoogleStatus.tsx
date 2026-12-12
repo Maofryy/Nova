@@ -53,20 +53,19 @@ export function GoogleStatus() {
     }
   };
 
+  // Non relié : une ligne discrète, pas une alerte.
   if (!settings.googleConnectedAt) {
     return (
-      <div className="banner">
-        <CalendarX2 size={18} className="dim" />
-        <div className="grow small">
-          <div>Agenda non relié.</div>
-          <Link to="/reglages" className="small">
-            Relier Google Agenda
-          </Link>
-          <span className="dim"> ou </span>
-          <button className="btn subtle sm" style={{ padding: 0, minHeight: 0, color: 'var(--accent)' }} onClick={exportIcs}>
-            exporter en .ics
-          </button>
-        </div>
+      <div className="row small muted" style={{ gap: 8 }}>
+        <CalendarX2 size={15} />
+        <span className="grow">Agenda non relié</span>
+        <Link to="/reglages" className="accent">
+          Relier
+        </Link>
+        <span className="dim">·</span>
+        <button className="link-btn" onClick={exportIcs}>
+          .ics
+        </button>
       </div>
     );
   }
@@ -85,30 +84,35 @@ export function GoogleStatus() {
     );
   }
 
-  return (
-    <div className={`banner ${status.state === 'error' ? 'danger' : 'ok'}`}>
-      <CalendarCheck2 size={18} className={status.state === 'error' ? 'danger' : 'accent'} />
-      <div className="grow small">
-        {status.state === 'error' ? (
-          <>Erreur de synchronisation : {status.message}</>
-        ) : status.state === 'syncing' ? (
-          <>Synchronisation…</>
-        ) : (
-          <>
-            Agenda « {settings.calendarName} » relié
-            {status.lastSyncAt ? ` · synchro ${fmt(status.lastSyncAt, 'd MMM')} ${hhmm(status.lastSyncAt)}` : ''}
-            {pending ? ` · ${pending} en attente` : ''}
-          </>
-        )}
-      </div>
-      <div className="row" style={{ gap: 6 }}>
-        <button className="icon-btn sm" aria-label="Exporter en .ics" onClick={exportIcs}>
-          <Download size={15} />
-        </button>
-        <button className="icon-btn sm" aria-label="Synchroniser" onClick={() => void syncNow()}>
+  if (status.state === 'error') {
+    return (
+      <div className="banner danger" style={{ alignItems: 'center' }}>
+        <CalendarX2 size={18} className="danger" />
+        <div className="grow small">Erreur de synchronisation : {status.message}</div>
+        <button className="icon-btn sm" aria-label="Réessayer" onClick={() => void syncNow()}>
           <RefreshCw size={15} />
         </button>
       </div>
+    );
+  }
+
+  // Relié et à jour : une ligne discrète.
+  return (
+    <div className="row small muted" style={{ gap: 8 }}>
+      <CalendarCheck2 size={15} className="accent" />
+      <span className="grow ellipsis">
+        {status.state === 'syncing'
+          ? 'Synchronisation…'
+          : `Agenda « ${settings.calendarName} »${
+              status.lastSyncAt ? ` · ${fmt(status.lastSyncAt, 'd MMM')} ${hhmm(status.lastSyncAt)}` : ''
+            }${pending ? ` · ${pending} en attente` : ''}`}
+      </span>
+      <button className="icon-btn sm" aria-label="Exporter en .ics" onClick={exportIcs}>
+        <Download size={15} />
+      </button>
+      <button className="icon-btn sm" aria-label="Synchroniser" onClick={() => void syncNow()}>
+        <RefreshCw size={15} />
+      </button>
     </div>
   );
 }

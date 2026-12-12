@@ -3,7 +3,6 @@ import {
   ChevronLeft,
   Clapperboard,
   FlaskConical,
-  Flame,
   FileText,
   Puzzle,
   Settings as SettingsIcon,
@@ -12,7 +11,6 @@ import {
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { ModuleType } from '../db/types';
-import { useStore } from '../hooks/store';
 
 // ---------- Logo ----------
 
@@ -35,8 +33,8 @@ export function LogoMark({ size = 26 }: { size?: number }) {
 
 // ---------- Top bar ----------
 
+/** Barre du haut sobre : logo et réglages sur les onglets, retour et titre ailleurs. */
 export function TopBar({ title, back }: { title?: string; back?: boolean | string }) {
-  const { streak, level } = useStore();
   const navigate = useNavigate();
   return (
     <header className="topbar">
@@ -56,14 +54,7 @@ export function TopBar({ title, back }: { title?: string; back?: boolean | strin
           Nova
         </div>
       )}
-      {title && <h2 className="ellipsis grow">{title}</h2>}
-      {!title && <div className="spacer" />}
-      <span className="hud-stat flame" title="Série">
-        <Flame size={16} strokeWidth={2.4} /> {streak.current}
-      </span>
-      <span className="hud-stat xp" title={`Niveau ${level.level} · ${level.name}`}>
-        NV {level.level}
-      </span>
+      {title ? <h2 className="ellipsis grow">{title}</h2> : <div className="spacer" />}
       {!back && (
         <Link to="/reglages" className="icon-btn" aria-label="Référentiel et réglages">
           <SettingsIcon size={18} />
@@ -140,7 +131,7 @@ export function Ring({
             <stop offset="1" stopColor={d} />
           </linearGradient>
         </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,.12)" strokeWidth={stroke} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--track)" strokeWidth={stroke} fill="none" />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -257,7 +248,7 @@ export function useToast() {
 // ---------- Confetti ----------
 
 export function Confetti({ count = 60 }: { count?: number }) {
-  const colors = ['#3df0a6', '#2cd3e0', '#4fa3ff', '#8b6cff', '#ff6b8a', '#ffb547', '#ffffff'];
+  const colors = ['#3df0a6', '#2cd3e0', '#4fa3ff', '#8b6cff', '#ff6b8a', '#ffb547', '#ffd36b'];
   return (
     <div className="confetti" aria-hidden>
       {Array.from({ length: count }, (_, i) => (
