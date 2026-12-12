@@ -94,7 +94,7 @@ export function SessionPage() {
       <TopBar back="/" title="Session" />
       <div className="page">
         <section className="card hero col" style={{ alignItems: 'center', gap: 16, paddingTop: 22, paddingBottom: 22 }}>
-          <Ring value={elapsed / goalMs} size={232} stroke={12} color={reached ? 'var(--accent)' : 'var(--xp)'}>
+          <Ring value={elapsed / goalMs} size={232} stroke={12} gradient={reached ? 'primary' : 'xp'}>
             <span className="label" style={{ marginBottom: 6 }}>
               {paused ? 'En pause' : reached ? 'Objectif atteint' : 'Session'}
             </span>
@@ -126,7 +126,7 @@ export function SessionPage() {
         {module ? (
           <section className="card col" style={{ gap: 12 }}>
             <div className="row" style={{ alignItems: 'flex-start' }}>
-              <span className="type-icon" style={{ color: 'var(--accent)' }}>
+              <span className="type-icon">
                 <TypeIcon type={module.type} />
               </span>
               <div className="grow">

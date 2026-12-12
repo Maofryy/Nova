@@ -65,6 +65,7 @@ function Shell() {
   if (!store.ready) {
     return (
       <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center' }}>
+        <div className="backdrop" />
         <LogoMark size={56} />
       </div>
     );
@@ -76,6 +77,7 @@ function Shell() {
 
   return (
     <div className={`app${hideNav ? ' no-nav' : ''}`}>
+      <div className="backdrop" aria-hidden />
       <UpdateBanner />
       <Routes>
         <Route path="/" element={<Today />} />

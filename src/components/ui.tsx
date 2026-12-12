@@ -9,7 +9,7 @@ import {
   Settings as SettingsIcon,
   X,
 } from 'lucide-react';
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { ModuleType } from '../db/types';
 import { useStore } from '../hooks/store';
@@ -17,16 +17,18 @@ import { useStore } from '../hooks/store';
 // ---------- Logo ----------
 
 export function LogoMark({ size = 26 }: { size?: number }) {
+  const id = useId();
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
       <defs>
-        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3dffa8" />
-          <stop offset="1" stopColor="#19d98a" />
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3df0a6" />
+          <stop offset="0.5" stopColor="#2cd3e0" />
+          <stop offset="1" stopColor="#7b8cff" />
         </linearGradient>
       </defs>
-      <path d="M32 4 56 18v28L32 60 8 46V18z" fill="none" stroke="url(#lg)" strokeWidth="5" strokeLinejoin="round" />
-      <path d="M32 16l4.5 11.5L48 32l-11.5 4.5L32 48l-4.5-11.5L16 32l11.5-4.5z" fill="url(#lg)" />
+      <path d="M32 4 56 18v28L32 60 8 46V18z" fill="none" stroke={`url(#${id})`} strokeWidth="5" strokeLinejoin="round" />
+      <path d="M32 16l4.5 11.5L48 32l-11.5 4.5L32 48l-4.5-11.5L16 32l11.5-4.5z" fill={`url(#${id})`} />
     </svg>
   );
 }
@@ -51,7 +53,7 @@ export function TopBar({ title, back }: { title?: string; back?: boolean | strin
           <span className="logo-mark">
             <LogoMark />
           </span>
-          NOVA
+          Nova
         </div>
       )}
       {title && <h2 className="ellipsis grow">{title}</h2>}
@@ -98,37 +100,61 @@ export function Bar({
   );
 }
 
+const RING_GRADIENTS = {
+  primary: ['#3df0a6', '#2cd3e0', '#4fa3ff'],
+  xp: ['#4f8bff', '#8b6cff', '#b06cff'],
+  flame: ['#ffb547', '#ff8a5c', '#ff6b8a'],
+} as const;
+
+const RING_GLOW = {
+  primary: 'rgba(44,211,224,.65)',
+  xp: 'rgba(124,108,255,.7)',
+  flame: 'rgba(255,138,92,.65)',
+} as const;
+
 export function Ring({
   value,
   size = 64,
   stroke = 6,
-  color = 'var(--accent)',
+  gradient = 'primary',
   children,
 }: {
   value: number;
   size?: number;
   stroke?: number;
-  color?: string;
+  gradient?: keyof typeof RING_GRADIENTS;
   children?: ReactNode;
 }) {
+  const id = useId();
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(1, value));
+  const [a, b, d] = RING_GRADIENTS[gradient];
   return (
     <div className="ring-wrap" style={{ width: size, height: size }}>
-      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }} aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--surface-3)" strokeWidth={stroke} fill="none" />
+      <svg width={size} height={size} style={{ transform: 'rotate(-90deg)', overflow: 'visible' }} aria-hidden>
+        <defs>
+          <linearGradient id={id} x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor={a} />
+            <stop offset="0.5" stopColor={b} />
+            <stop offset="1" stopColor={d} />
+          </linearGradient>
+        </defs>
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,.12)" strokeWidth={stroke} fill="none" />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={color}
+          stroke={`url(#${id})`}
           strokeWidth={stroke}
           fill="none"
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - v)}
-          style={{ transition: 'stroke-dashoffset 0.6s cubic-bezier(.2,.8,.2,1)', filter: `drop-shadow(0 0 6px ${color})` }}
+          style={{
+            transition: 'stroke-dashoffset 0.6s cubic-bezier(.2,.8,.2,1)',
+            filter: v > 0 ? `drop-shadow(0 0 ${Math.max(4, stroke * 0.8)}px ${RING_GLOW[gradient]})` : undefined,
+          }}
         />
       </svg>
       {children && <div className="ring-center">{children}</div>}
@@ -231,7 +257,7 @@ export function useToast() {
 // ---------- Confetti ----------
 
 export function Confetti({ count = 60 }: { count?: number }) {
-  const colors = ['#3dffa8', '#7aa2ff', '#ffb341', '#e9efff', '#19d98a'];
+  const colors = ['#3df0a6', '#2cd3e0', '#4fa3ff', '#8b6cff', '#ff6b8a', '#ffb547', '#ffffff'];
   return (
     <div className="confetti" aria-hidden>
       {Array.from({ length: count }, (_, i) => (

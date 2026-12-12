@@ -77,7 +77,7 @@ export function Bilan() {
         <div className="page" style={{ paddingTop: 20 }}>
           <section className="card hero col" style={{ alignItems: 'center', gap: 12, textAlign: 'center', padding: '28px 18px' }}>
             <span className="label accent">{levelUp ? 'Niveau supérieur !' : 'Session enregistrée'}</span>
-            <div className="xp-pop num" style={{ fontSize: 64, fontWeight: 800, color: 'var(--xp)', lineHeight: 1 }}>
+            <div className="xp-pop num grad-text" style={{ fontSize: 64, fontWeight: 800, lineHeight: 1 }}>
               +{summary.total}
               <span style={{ fontSize: 24, marginLeft: 6 }}>XP</span>
             </div>

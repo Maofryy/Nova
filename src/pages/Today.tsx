@@ -123,7 +123,7 @@ export function Today() {
             {choice ? (
               <div className="card flat tight col" style={{ gap: 8, borderColor: 'var(--line-2)' }}>
                 <div className="row" style={{ alignItems: 'flex-start' }}>
-                  <span className="type-icon" style={{ color: 'var(--accent)' }}>
+                  <span className="type-icon">
                     <TypeIcon type={choice.module.type} />
                   </span>
                   <div className="grow">

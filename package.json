@@ -1,7 +1,7 @@
 {
   "name": "nova",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Nova : préparation aux certifications ServiceNow en petits créneaux tenus chaque semaine (PWA local-first).",
   "type": "module",
   "scripts": {
@@ -13,8 +13,6 @@
     "icons": "node scripts/gen-icons.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.2",
-    "@fontsource-variable/space-grotesk": "^5.3.1",
     "date-fns": "^4.4.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",

@@ -37,7 +37,7 @@ export function Parcours() {
                 </div>
                 <button
                   className="card link grow col"
-                  style={{ gap: 6, textAlign: 'left', borderColor: active ? 'rgba(61,255,168,.4)' : undefined }}
+                  style={{ gap: 6, textAlign: 'left', borderColor: active ? 'rgba(44,211,224,.45)' : undefined }}
                   onClick={() => navigate(`/parcours/${encodeURIComponent(c.code)}`)}
                 >
                   <div className="row between">
